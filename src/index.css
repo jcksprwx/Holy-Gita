@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --gv-bg-primary: #FAF7F0;
+    --gv-bg-secondary: #F1EBDD;
+    --gv-surface: #FFFFFF;
+    --gv-text-primary: #29251F;
+    --gv-text-muted: #665E52;
+    --gv-gold: #B58A45;
+    --gv-deep-blue: #18253A;
+    --gv-border: rgba(41, 37, 31, 0.12);
+  }
+
+  .dark {
+    --gv-bg-primary: #101722;
+    --gv-bg-secondary: #192332;
+    --gv-surface: #1E293B;
+    --gv-text-primary: #F4EFE6;
+    --gv-text-muted: #A9B4C4;
+    --gv-gold: #D4A85C;
+    --gv-deep-blue: #0B111A;
+    --gv-border: rgba(244, 239, 230, 0.12);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.font-serif-display {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.font-sanskrit {
+  font-family: 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif;
+  line-height: 1.85;
+}
+
+.font-hindi {
+  font-family: 'Noto Sans Devanagari', 'Noto Serif Devanagari', sans-serif;
+  line-height: 1.75;
+}
+
+.font-urdu {
+  font-family: 'Noto Nastaliq Urdu', serif;
+  line-height: 2.1;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(181, 138, 69, 0.35);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(181, 138, 69, 0.6);
+}
