@@ -54,7 +54,10 @@ export const Footer: React.FC = () => {
         </div>
 
         <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-[#29251F]/10 pt-6 text-xs sm:flex-row dark:border-[#F4EFE6]/10">
-          <span>© {new Date().getFullYear()} GitaVerse · Built for contemplative reading & open access</span>
+          <span>
+            © {new Date().getFullYear()} GitaVerse · Design and provided by{' '}
+            <strong className="font-semibold text-[#18253A] dark:text-[#FAF7F0]">Rituraj</strong>
+          </span>
           <span className="font-sanskrit text-sm text-[#B58A45]">योगः कर्मसु कौशलम्</span>
         </div>
       </div>
