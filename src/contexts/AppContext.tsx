@@ -4,10 +4,13 @@ import { getLanguageConfig } from '../data/languages';
 import { getUIStrings, type UIStrings } from '../data/uiStrings';
 
 type Theme = 'light' | 'dark';
+export type ReadingFontSize = 'sm' | 'md' | 'lg';
 
 interface AppContextValue {
   theme: Theme;
   toggleTheme: () => void;
+  fontSize: ReadingFontSize;
+  setFontSize: (size: ReadingFontSize) => void;
   uiLanguage: LanguageCode;
   setUiLanguage: (lang: LanguageCode) => void;
   translationLanguage: LanguageCode;
@@ -43,6 +46,7 @@ const AppContext = createContext<AppContextValue | null>(null);
 
 const STORAGE_KEYS = {
   theme: 'gitaverse_theme',
+  fontSize: 'gitaverse_font_size',
   uiLang: 'gitaverse_ui_lang',
   transLang: 'gitaverse_trans_lang',
   expLang: 'gitaverse_exp_lang',
@@ -66,6 +70,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const saved = localStorage.getItem(STORAGE_KEYS.theme) as Theme | null;
     if (saved === 'light' || saved === 'dark') return saved;
     return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  });
+
+  const [fontSize, setFontSizeState] = useState<ReadingFontSize>(() => {
+    const saved = localStorage.getItem(STORAGE_KEYS.fontSize) as ReadingFontSize | null;
+    return saved === 'sm' || saved === 'lg' ? saved : 'md';
   });
 
   const [uiLanguage, setUiLanguageState] = useState<LanguageCode>(
@@ -127,6 +136,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const toggleTheme = useCallback(() => {
     setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+  }, []);
+
+  const setFontSize = useCallback((size: ReadingFontSize) => {
+    setFontSizeState(size);
+    localStorage.setItem(STORAGE_KEYS.fontSize, size);
   }, []);
 
   const setUiLanguage = useCallback((lang: LanguageCode) => {
@@ -227,6 +241,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       value={{
         theme,
         toggleTheme,
+        fontSize,
+        setFontSize,
         uiLanguage,
         setUiLanguage,
         translationLanguage,

@@ -161,6 +161,36 @@ export const ChapterDetailPage: React.FC = () => {
             </div>
           </section>
 
+          {/* Quick-Jump Verse Pills */}
+          <section className="mt-8 rounded-2xl border border-[#29251F]/10 bg-white/80 p-5 dark:border-[#F4EFE6]/10 dark:bg-[#192332]/80">
+            <div className="mb-3 flex items-center justify-between">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#B58A45]">
+                Quick Jump to Any Verse
+              </span>
+              <span className="text-xs text-[#665E52] dark:text-[#A9B4C4]">
+                {verses.length} Verses
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {verses.map((v) => {
+                const isRead = progress.readVerses.includes(v.id);
+                return (
+                  <Link
+                    key={v.id}
+                    to={`/gita/chapter/${cnum}/verse/${v.verse_number}`}
+                    className={`inline-flex h-8 min-w-9 items-center justify-center rounded-lg px-2 text-xs font-medium transition hover:-translate-y-0.5 ${
+                      isRead
+                        ? 'bg-[#B58A45]/20 text-[#8E672B] ring-1 ring-[#B58A45]/40 dark:text-[#F0D79A]'
+                        : 'bg-[#FAF7F0] text-[#18253A] hover:bg-[#18253A] hover:text-white dark:bg-[#101722] dark:text-[#FAF7F0] dark:hover:bg-[#B58A45] dark:hover:text-[#101722]'
+                    }`}
+                  >
+                    {v.verse_number}
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+
           {/* All Verses List */}
           <section className="mt-10 space-y-4">
             <div className="flex items-center justify-between">

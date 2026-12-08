@@ -22,7 +22,7 @@ import {
 import { fetchChapterVerses, fetchChaptersMeta } from '../services/gitaService';
 import { useApp } from '../contexts/AppContext';
 import { useAudio } from '../contexts/AudioContext';
-import { getLanguageConfig, LANGUAGES } from '../data/languages';
+import { getLanguageConfig } from '../data/languages';
 import { getSimpleExplanation } from '../data/simpleExplanations';
 import { LIFE_TOPICS } from '../data/topics';
 import { downloadVerseCardImage } from '../utils/verseImageExport';
@@ -42,6 +42,8 @@ export const VerseReaderPage: React.FC = () => {
 
   const {
     theme,
+    fontSize,
+    setFontSize,
     ui,
     translationLanguage,
     setTranslationLanguage,
@@ -325,11 +327,55 @@ export const VerseReaderPage: React.FC = () => {
 
   const bookmarked = isBookmarked(verse.id);
   const favorited = isFavorite(verse.id);
+  const chapterProgressPct = chapterVerses.length
+    ? Math.round(((currentIdx + 1) / chapterVerses.length) * 100)
+    : 0;
+
+  const sanskritSizeClass =
+    fontSize === 'sm'
+      ? 'text-xl sm:text-2xl'
+      : fontSize === 'lg'
+        ? 'text-3xl sm:text-4xl'
+        : 'text-2xl sm:text-3xl';
+
+  const transSizeClass =
+    fontSize === 'sm'
+      ? 'text-sm sm:text-base'
+      : fontSize === 'lg'
+        ? 'text-lg sm:text-xl'
+        : 'text-base sm:text-lg';
+
+  const quickLangs: Array<{ code: typeof translationLanguage; label: string }> = [
+    { code: 'en', label: 'English' },
+    { code: 'hi', label: 'हिन्दी' },
+    { code: 'sa', label: 'संस्कृतम्' },
+    { code: 'as', label: 'অসমীয়া' },
+    { code: 'bn', label: 'বাংলা' },
+    { code: 'ta', label: 'தமிழ்' },
+  ];
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 pb-24 sm:px-6 lg:px-8">
-      {/* Top Bar: Breadcrumb + Quick Verse Jumper + Inline Language Switch */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div className="mx-auto max-w-4xl px-4 py-8 pb-28 sm:px-6 lg:px-8">
+      {/* Chapter Progress Indicator */}
+      <div className="mb-4">
+        <div className="mb-1 flex items-center justify-between text-[11px] text-[#665E52] dark:text-[#A9B4C4]">
+          <span>
+            Chapter {cnum} Progress · Verse {vnum} of {chapterVerses.length}
+          </span>
+          <span>{chapterProgressPct}%</span>
+        </div>
+        <div className="h-1.5 overflow-hidden rounded-full bg-[#F1EBDD] dark:bg-[#192332]">
+          <motion.div
+            initial={{ width: 0 }}
+            animate={{ width: `${chapterProgressPct}%` }}
+            transition={{ duration: 0.4, ease: 'easeOut' }}
+            className="h-full rounded-full bg-gradient-to-r from-[#B58A45] to-[#E6C37A]"
+          />
+        </div>
+      </div>
+
+      {/* Top Bar: Breadcrumb + Chapter/Verse Jumpers */}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-xs text-[#665E52] dark:text-[#A9B4C4]">
           <Link to={`/chapters/${cnum}`} className="inline-flex items-center gap-1 hover:text-[#B58A45]">
             <ArrowLeft className="h-3.5 w-3.5" />
@@ -338,6 +384,19 @@ export const VerseReaderPage: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <select
+            aria-label="Jump to chapter"
+            value={cnum}
+            onChange={(e) => navigate(`/gita/chapter/${e.target.value}/verse/1`)}
+            className="rounded-xl border border-[#29251F]/15 bg-white px-3 py-1.5 text-xs font-medium text-[#18253A] dark:border-[#F4EFE6]/15 dark:bg-[#192332] dark:text-[#FAF7F0]"
+          >
+            {Array.from({ length: 18 }, (_, i) => i + 1).map((ch) => (
+              <option key={ch} value={ch}>
+                Ch. {ch}
+              </option>
+            ))}
+          </select>
+
           <select
             aria-label="Jump to verse in chapter"
             value={vnum}
@@ -351,28 +410,60 @@ export const VerseReaderPage: React.FC = () => {
             ))}
           </select>
 
-          <select
-            aria-label="Quick switch verse translation language"
-            value={translationLanguage}
-            onChange={(e) => setTranslationLanguage(e.target.value as typeof translationLanguage)}
-            className="rounded-xl border border-[#29251F]/15 bg-white px-3 py-1.5 text-xs font-medium text-[#18253A] dark:border-[#F4EFE6]/15 dark:bg-[#192332] dark:text-[#FAF7F0]"
-          >
-            {LANGUAGES.map((l) => (
-              <option key={l.code} value={l.code}>
-                {l.name} ({l.availabilityStatus === 'complete' ? 'Verified' : 'Live EN→' + l.code.toUpperCase()})
-              </option>
+          {/* Font Size Comfort Control */}
+          <div className="inline-flex items-center rounded-xl border border-[#29251F]/15 bg-white p-0.5 dark:border-[#F4EFE6]/15 dark:bg-[#192332]">
+            {(['sm', 'md', 'lg'] as const).map((sz, idx) => (
+              <button
+                key={sz}
+                type="button"
+                onClick={() => setFontSize(sz)}
+                aria-label={`Set reading text size ${sz}`}
+                className={`rounded-lg px-2 py-1 text-[11px] font-semibold transition ${
+                  fontSize === sz
+                    ? 'bg-[#18253A] text-[#FAF7F0] dark:bg-[#B58A45] dark:text-[#101722]'
+                    : 'text-[#665E52] hover:text-[#18253A] dark:text-[#A9B4C4]'
+                }`}
+              >
+                {idx === 0 ? 'A-' : idx === 1 ? 'A' : 'A+'}
+              </button>
             ))}
-          </select>
-
-          <button
-            type="button"
-            onClick={() => setIsLangModalOpen(true)}
-            aria-label="Open full language settings"
-            className="rounded-xl border border-[#29251F]/15 bg-white p-1.5 text-[#B58A45] hover:border-[#B58A45] dark:border-[#F4EFE6]/15 dark:bg-[#192332]"
-          >
-            <Globe className="h-4 w-4" />
-          </button>
+          </div>
         </div>
+      </div>
+
+      {/* 1-Click Quick Language Pill Bar */}
+      <div className="mb-6 flex flex-wrap items-center gap-1.5 rounded-2xl border border-[#29251F]/10 bg-[#F1EBDD]/55 p-2 dark:border-[#F4EFE6]/10 dark:bg-[#192332]/65">
+        <span className="px-2 text-[11px] font-semibold uppercase tracking-wider text-[#665E52] dark:text-[#A9B4C4]">
+          Read in:
+        </span>
+        {quickLangs.map((ql) => {
+          const active = translationLanguage === ql.code;
+          return (
+            <button
+              key={ql.code}
+              type="button"
+              onClick={() => {
+                setTranslationLanguage(ql.code);
+                if (ql.code !== 'sa') setExplanationLanguage(ql.code);
+              }}
+              className={`rounded-xl px-3 py-1.5 text-xs font-medium transition ${
+                active
+                  ? 'bg-[#18253A] text-[#F0D79A] shadow-sm dark:bg-[#B58A45] dark:text-[#101722]'
+                  : 'bg-white/80 text-[#29251F] hover:border-[#B58A45] hover:bg-white dark:bg-[#101722]/75 dark:text-[#F4EFE6]'
+              }`}
+            >
+              {ql.label}
+            </button>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => setIsLangModalOpen(true)}
+          className="ml-auto inline-flex items-center gap-1.5 rounded-xl border border-[#B58A45]/40 bg-white/90 px-3 py-1.5 text-xs font-semibold text-[#8E672B] transition hover:bg-[#B58A45]/10 dark:bg-[#101722] dark:text-[#F0D79A]"
+        >
+          <Globe className="h-3.5 w-3.5" />
+          All 15 Languages
+        </button>
       </div>
 
       {/* A. VERSE NUMBER & B. ORIGINAL SANSKRIT & C. TRANSLITERATION */}
@@ -461,8 +552,8 @@ export const VerseReaderPage: React.FC = () => {
         </div>
 
         {/* B. ORIGINAL SANSKRIT */}
-        <div className="mt-8 text-center">
-          <p className="font-sanskrit whitespace-pre-line text-2xl font-medium leading-loose text-[#18253A] sm:text-3xl dark:text-[#F0D79A]">
+        <div className="relative z-10 mt-8 text-center">
+          <p className={`font-sanskrit whitespace-pre-line font-medium leading-loose text-[#18253A] dark:text-[#F0D79A] ${sanskritSizeClass}`}>
             {verse.sanskrit}
           </p>
         </div>
@@ -598,7 +689,7 @@ export const VerseReaderPage: React.FC = () => {
               ) : (
                 <p
                   dir={langConfig.dir}
-                  className={`text-base leading-relaxed text-[#29251F] sm:text-lg dark:text-[#FAF7F0] ${
+                  className={`leading-relaxed text-[#29251F] dark:text-[#FAF7F0] ${transSizeClass} ${
                     liveTranslatedText ? langConfig.fontClass : activeTranslation.language === 'hi' ? 'font-hindi' : ''
                   }`}
                 >
@@ -900,6 +991,42 @@ export const VerseReaderPage: React.FC = () => {
           <span />
         )}
       </nav>
+
+      {/* Sticky Mobile Reading Bar */}
+      <div className="fixed bottom-3 left-4 right-4 z-30 flex items-center justify-between gap-2 rounded-2xl border border-[#B58A45]/35 bg-[#FAF7F0]/95 p-2 shadow-xl backdrop-blur-md sm:hidden dark:bg-[#101722]/95">
+        {prevVerse ? (
+          <Link
+            to={`/gita/chapter/${cnum}/verse/${prevVerse.verse_number}`}
+            className="inline-flex items-center gap-1 rounded-xl px-3 py-2 text-xs font-semibold text-[#18253A] dark:text-[#FAF7F0]"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            {cnum}.{prevVerse.verse_number}
+          </Link>
+        ) : (
+          <span className="px-3 py-2 text-xs opacity-40">Start</span>
+        )}
+
+        <button
+          type="button"
+          onClick={() => playVerse(cnum, vnum, verse.sanskrit)}
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#B58A45] px-4 py-2 text-xs font-semibold text-[#101722]"
+        >
+          <Volume2 className="h-4 w-4" />
+          Recite
+        </button>
+
+        {nextVerse ? (
+          <Link
+            to={`/gita/chapter/${cnum}/verse/${nextVerse.verse_number}`}
+            className="inline-flex items-center gap-1 rounded-xl bg-[#18253A] px-3 py-2 text-xs font-semibold text-[#FAF7F0] dark:bg-[#192332]"
+          >
+            {cnum}.{nextVerse.verse_number}
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        ) : (
+          <span className="px-3 py-2 text-xs opacity-40">End</span>
+        )}
+      </div>
     </div>
   );
 };
