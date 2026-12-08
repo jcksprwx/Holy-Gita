@@ -74,6 +74,7 @@ export const VerseReaderPage: React.FC = () => {
   const [translatingText, setTranslatingText] = useState(false);
   const [translationError, setTranslationError] = useState<string | null>(null);
   const [liveGuide, setLiveGuide] = useState<SimpleExplanation | null>(null);
+  const [translatingGuide, setTranslatingGuide] = useState(false);
 
   useEffect(() => {
     setLoading(true);
@@ -195,39 +196,47 @@ export const VerseReaderPage: React.FC = () => {
   // Live-translate Simple Guide if explanationLanguage is one of the 12 other languages
   useEffect(() => {
     let cancelled = false;
-    if (!verse || !simpleGuide || explanationLanguage === 'en' || explanationLanguage === 'hi' || explanationLanguage === 'sa') {
+    if (
+      !verse ||
+      !simpleGuide ||
+      explanationLanguage === 'en' ||
+      explanationLanguage === 'hi' ||
+      explanationLanguage === 'sa'
+    ) {
       setLiveGuide(null);
+      setTranslatingGuide(false);
       return;
     }
     const baseEn = getSimpleExplanation(verse, 'en');
-    const joined = [
-      baseEn.whatKrishnaSays,
-      baseEn.meaning,
-      baseEn.whyItMatters,
-      baseEn.everydayApplication,
-      baseEn.practicalExample,
-      baseEn.keyTakeaway,
-    ].join('\n|||\n');
+    setTranslatingGuide(true);
 
-    translateFromEnglish(joined, explanationLanguage, `guide_${verse.id}`)
-      .then((res) => {
+    Promise.all([
+      translateFromEnglish(baseEn.whatKrishnaSays, explanationLanguage, `g1_${verse.id}`),
+      translateFromEnglish(baseEn.meaning, explanationLanguage, `g2_${verse.id}`),
+      translateFromEnglish(baseEn.whyItMatters, explanationLanguage, `g3_${verse.id}`),
+      translateFromEnglish(baseEn.everydayApplication, explanationLanguage, `g4_${verse.id}`),
+      translateFromEnglish(baseEn.practicalExample, explanationLanguage, `g5_${verse.id}`),
+      translateFromEnglish(baseEn.keyTakeaway, explanationLanguage, `g6_${verse.id}`),
+    ])
+      .then(([whatKrishnaSays, meaning, whyItMatters, everydayApplication, practicalExample, keyTakeaway]) => {
         if (cancelled) return;
-        const parts = res.split(/\s*\|\|\|\s*/);
-        if (parts.length >= 6) {
-          setLiveGuide({
-            ...baseEn,
-            whatKrishnaSays: parts[0],
-            meaning: parts[1],
-            whyItMatters: parts[2],
-            everydayApplication: parts[3],
-            practicalExample: parts[4],
-            keyTakeaway: parts[5],
-          });
-        }
+        setLiveGuide({
+          ...baseEn,
+          whatKrishnaSays,
+          meaning,
+          whyItMatters,
+          everydayApplication,
+          practicalExample,
+          keyTakeaway,
+        });
       })
       .catch(() => {
         if (!cancelled) setLiveGuide(null);
+      })
+      .finally(() => {
+        if (!cancelled) setTranslatingGuide(false);
       });
+
     return () => {
       cancelled = true;
     };
@@ -675,6 +684,9 @@ export const VerseReaderPage: React.FC = () => {
                     >
                       {langConfig.name} ({langConfig.nativeName})
                     </button>
+                  )}
+                  {translatingGuide && (
+                    <span className="text-xs italic text-[#B58A45]">Translating...</span>
                   )}
                 </div>
 
