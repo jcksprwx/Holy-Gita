@@ -42,9 +42,16 @@ export const LanguageModal: React.FC = () => {
         : uiLanguage;
 
   const handleSelect = (code: LanguageCode) => {
-    if (tab === 'translation') setTranslationLanguage(code);
-    else if (tab === 'explanation') setExplanationLanguage(code);
-    else setUiLanguage(code);
+    if (tab === 'translation') {
+      setTranslationLanguage(code);
+      if (code !== 'sa') {
+        setExplanationLanguage(code);
+      }
+    } else if (tab === 'explanation') {
+      setExplanationLanguage(code);
+    } else {
+      setUiLanguage(code);
+    }
   };
 
   return (

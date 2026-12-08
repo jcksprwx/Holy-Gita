@@ -16,7 +16,6 @@ function saveToStorageCache(key: string, value: string): void {
   try {
     const current = loadStorageCache();
     const keys = Object.keys(current);
-    // Keep cache bounded to ~400 entries to stay light in localStorage
     if (keys.length > 400) {
       for (const oldKey of keys.slice(0, 100)) {
         delete current[oldKey];
@@ -27,6 +26,30 @@ function saveToStorageCache(key: string, value: string): void {
   } catch {
     // ignore storage quota errors
   }
+}
+
+async function fetchGoogleTranslate(text: string, targetLang: string): Promise<string> {
+  const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${encodeURIComponent(
+    targetLang
+  )}&dt=t&q=${encodeURIComponent(text)}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Google translate HTTP ${res.status}`);
+  const data = (await res.json()) as Array<Array<[string]>>;
+  const out = (data?.[0] || []).map((seg) => seg?.[0] || '').join('').trim();
+  if (!out) throw new Error('Empty Google translate output');
+  return out;
+}
+
+async function fetchMyMemoryTranslate(text: string, targetLang: string): Promise<string> {
+  const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(
+    text.slice(0, 480)
+  )}&langpair=en|${encodeURIComponent(targetLang)}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`MyMemory HTTP ${res.status}`);
+  const data = (await res.json()) as { responseData?: { translatedText?: string } };
+  const out = data?.responseData?.translatedText?.trim() || '';
+  if (!out) throw new Error('Empty MyMemory output');
+  return out;
 }
 
 export async function translateFromEnglish(
@@ -45,22 +68,11 @@ export async function translateFromEnglish(
     return stored[fullKey];
   }
 
-  const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${encodeURIComponent(
-    targetLang
-  )}&dt=t&q=${encodeURIComponent(text)}`;
-
-  const res = await fetch(url);
-  if (!res.ok) {
-    throw new Error(`Translation request failed (${res.status})`);
-  }
-  const data = (await res.json()) as Array<Array<[string]>>;
-  const translated = (data?.[0] || [])
-    .map((segment) => segment?.[0] || '')
-    .join('')
-    .trim();
-
-  if (!translated) {
-    throw new Error('Empty translation response');
+  let translated = '';
+  try {
+    translated = await fetchGoogleTranslate(text, targetLang);
+  } catch {
+    translated = await fetchMyMemoryTranslate(text, targetLang);
   }
 
   memoryCache.set(fullKey, translated);

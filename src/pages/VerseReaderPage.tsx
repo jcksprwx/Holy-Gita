@@ -645,7 +645,7 @@ export const VerseReaderPage: React.FC = () => {
                 exit={{ height: 0, opacity: 0 }}
                 className="overflow-hidden border-t border-[#B58A45]/20 px-6 py-5"
               >
-                <div className="mb-4 flex items-center gap-2">
+                <div className="mb-4 flex flex-wrap items-center gap-2">
                   <span className="text-xs text-[#665E52] dark:text-[#A9B4C4]">Guide language:</span>
                   {(['en', 'hi'] as const).map((l) => (
                     <button
@@ -653,7 +653,7 @@ export const VerseReaderPage: React.FC = () => {
                       type="button"
                       onClick={() => setExplanationLanguage(l)}
                       className={`rounded-lg px-2.5 py-1 text-xs font-medium ${
-                        explanationLanguage === l || (explanationLanguage !== 'hi' && l === 'en')
+                        explanationLanguage === l
                           ? 'bg-[#18253A] text-[#FAF7F0] dark:bg-[#B58A45] dark:text-[#101722]'
                           : 'bg-white/70 text-[#29251F] dark:bg-[#101722] dark:text-[#F4EFE6]'
                       }`}
@@ -661,6 +661,19 @@ export const VerseReaderPage: React.FC = () => {
                       {l === 'en' ? 'Simple English' : 'सरल हिन्दी'}
                     </button>
                   ))}
+                  {translationLanguage !== 'en' && translationLanguage !== 'hi' && translationLanguage !== 'sa' && (
+                    <button
+                      type="button"
+                      onClick={() => setExplanationLanguage(translationLanguage)}
+                      className={`rounded-lg px-2.5 py-1 text-xs font-medium ${
+                        explanationLanguage === translationLanguage
+                          ? 'bg-[#18253A] text-[#FAF7F0] dark:bg-[#B58A45] dark:text-[#101722]'
+                          : 'bg-white/70 text-[#29251F] dark:bg-[#101722] dark:text-[#F4EFE6]'
+                      }`}
+                    >
+                      {langConfig.name} ({langConfig.nativeName})
+                    </button>
+                  )}
                 </div>
 
                 <div className={`grid gap-4 sm:grid-cols-2 ${liveGuide ? getLanguageConfig(explanationLanguage).fontClass : simpleGuide.language === 'hi' ? 'font-hindi' : ''}`} dir={liveGuide ? getLanguageConfig(explanationLanguage).dir : 'ltr'}>
