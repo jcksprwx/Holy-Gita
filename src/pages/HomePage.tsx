@@ -9,7 +9,6 @@ import {
   Sparkles,
   Volume2,
   CheckCircle2,
-  Clock,
 } from 'lucide-react';
 import { KurukshetraArtwork } from '../components/common/KurukshetraArtwork';
 import { useApp } from '../contexts/AppContext';
@@ -411,8 +410,8 @@ export const HomePage: React.FC = () => {
                     <CheckCircle2 className="h-3 w-3" /> 701/701 verified
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400">
-                    <Clock className="h-3 w-3" /> Pending source
+                  <span className="inline-flex items-center gap-1 text-[#8E672B] dark:text-[#F0D79A]">
+                    <CheckCircle2 className="h-3 w-3" /> Active · Live EN→{lang.code.toUpperCase()}
                   </span>
                 )}
               </span>

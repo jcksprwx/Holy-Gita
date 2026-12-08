@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { CheckCircle2, Clock, Globe } from 'lucide-react';
+import { CheckCircle2, Globe } from 'lucide-react';
 import { LANGUAGES } from '../data/languages';
 import { useApp } from '../contexts/AppContext';
 
@@ -61,7 +61,7 @@ export const LanguagesPage: React.FC = () => {
           >
             {LANGUAGES.map((l) => (
               <option key={l.code} value={l.code}>
-                {l.name} ({l.verifiedTranslationCount}/{l.totalVerses})
+                {l.name} ({l.availabilityStatus === 'complete' ? `${l.verifiedTranslationCount}/${l.totalVerses} Verified` : 'Active · Live from English'})
               </option>
             ))}
           </select>
@@ -119,9 +119,9 @@ export const LanguagesPage: React.FC = () => {
                   {lang.verifiedTranslationCount} / {lang.totalVerses} Verses Verified
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-700 dark:text-amber-400">
-                  <Clock className="h-4 w-4" />
-                  0 / {lang.totalVerses} · Pending Verified Source
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8E672B] dark:text-[#F0D79A]">
+                  <CheckCircle2 className="h-4 w-4" />
+                  Active · Live Translation from English
                 </span>
               )}
             </div>

@@ -26,7 +26,8 @@ import { getLanguageConfig, LANGUAGES } from '../data/languages';
 import { getSimpleExplanation } from '../data/simpleExplanations';
 import { LIFE_TOPICS } from '../data/topics';
 import { downloadVerseCardImage } from '../utils/verseImageExport';
-import type { ChapterMeta, VerseData } from '../types/gita';
+import { translateFromEnglish } from '../services/translateService';
+import type { ChapterMeta, SimpleExplanation, VerseData } from '../types/gita';
 
 export const VerseReaderPage: React.FC = () => {
   const { chapterNumber, verseNumber } = useParams<{
@@ -68,6 +69,10 @@ export const VerseReaderPage: React.FC = () => {
   const [copied, setCopied] = useState(false);
   const [noteDraft, setNoteDraft] = useState('');
   const [noteSaved, setNoteSaved] = useState(false);
+  const [liveTranslatedText, setLiveTranslatedText] = useState<string | null>(null);
+  const [translatingText, setTranslatingText] = useState(false);
+  const [translationError, setTranslationError] = useState<string | null>(null);
+  const [liveGuide, setLiveGuide] = useState<SimpleExplanation | null>(null);
 
   useEffect(() => {
     setLoading(true);
@@ -149,6 +154,83 @@ export const VerseReaderPage: React.FC = () => {
     if (!verse) return null;
     return getSimpleExplanation(verse, explanationLanguage === 'hi' ? 'hi' : 'en');
   }, [verse, explanationLanguage]);
+
+  // Live-translate verified English verse text when a live-translated language is selected
+  useEffect(() => {
+    let cancelled = false;
+    setTranslationError(null);
+    if (
+      !verse ||
+      !activeTranslation ||
+      langConfig.availabilityStatus !== 'live-translated'
+    ) {
+      setLiveTranslatedText(null);
+      setTranslatingText(false);
+      return;
+    }
+    setTranslatingText(true);
+    translateFromEnglish(
+      activeTranslation.text,
+      translationLanguage,
+      `${verse.id}_${activeTranslation.id}`
+    )
+      .then((res) => {
+        if (!cancelled) setLiveTranslatedText(res);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setLiveTranslatedText(null);
+          setTranslationError('Live translation service temporarily unavailable. Showing verified English below.');
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setTranslatingText(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [verse, activeTranslation, translationLanguage, langConfig.availabilityStatus]);
+
+  // Live-translate Simple Guide if explanationLanguage is one of the 12 other languages
+  useEffect(() => {
+    let cancelled = false;
+    if (!verse || !simpleGuide || explanationLanguage === 'en' || explanationLanguage === 'hi' || explanationLanguage === 'sa') {
+      setLiveGuide(null);
+      return;
+    }
+    const baseEn = getSimpleExplanation(verse, 'en');
+    const joined = [
+      baseEn.whatKrishnaSays,
+      baseEn.meaning,
+      baseEn.whyItMatters,
+      baseEn.everydayApplication,
+      baseEn.practicalExample,
+      baseEn.keyTakeaway,
+    ].join('\n|||\n');
+
+    translateFromEnglish(joined, explanationLanguage, `guide_${verse.id}`)
+      .then((res) => {
+        if (cancelled) return;
+        const parts = res.split(/\s*\|\|\|\s*/);
+        if (parts.length >= 6) {
+          setLiveGuide({
+            ...baseEn,
+            whatKrishnaSays: parts[0],
+            meaning: parts[1],
+            whyItMatters: parts[2],
+            everydayApplication: parts[3],
+            practicalExample: parts[4],
+            keyTakeaway: parts[5],
+          });
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setLiveGuide(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [verse, simpleGuide, explanationLanguage]);
 
   const relatedLinks = useMemo(() => {
     if (!verse) return [];
@@ -267,7 +349,7 @@ export const VerseReaderPage: React.FC = () => {
           >
             {LANGUAGES.map((l) => (
               <option key={l.code} value={l.code}>
-                {l.name} ({l.availabilityStatus === 'complete' ? 'Verified' : 'Pending'})
+                {l.name} ({l.availabilityStatus === 'complete' ? 'Verified' : 'Live EN→' + l.code.toUpperCase()})
               </option>
             ))}
           </select>
@@ -477,12 +559,19 @@ export const VerseReaderPage: React.FC = () => {
           </div>
         </div>
 
-        {isMissingTranslation && (
-          <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-500/35 bg-amber-500/10 p-3.5 text-xs text-amber-800 dark:text-amber-300">
+        {isMissingTranslation && langConfig.availabilityStatus === 'live-translated' && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#B58A45]/35 bg-[#B58A45]/10 px-3.5 py-2.5 text-xs text-[#8E672B] dark:text-[#F0D79A]">
+            <span>
+              <strong>Live Translation Active:</strong> Translated from verified English ({activeTranslation?.author}) into{' '}
+              <strong>{langConfig.name} ({langConfig.nativeName})</strong>.
+            </span>
+          </div>
+        )}
+
+        {translationError && (
+          <div className="mt-3 flex items-start gap-2 rounded-xl border border-amber-500/35 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-300">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-            <div>
-              <strong>{langConfig.name} ({langConfig.nativeName})</strong> verified translation is not yet imported for this verse. GitaVerse never fabricates translations. Showing verified English translation below.
-            </div>
+            <span>{translationError}</span>
           </div>
         )}
 
@@ -493,16 +582,28 @@ export const VerseReaderPage: React.FC = () => {
         ) : (
           activeTranslation && (
             <div className="mt-4 space-y-3">
-              <p
-                className={`text-base leading-relaxed text-[#29251F] sm:text-lg dark:text-[#FAF7F0] ${
-                  activeTranslation.language === 'hi' ? 'font-hindi' : ''
-                }`}
-              >
-                {activeTranslation.text}
-              </p>
+              {translatingText ? (
+                <div className="h-16 animate-pulse rounded-xl bg-[#F1EBDD] dark:bg-[#101722]" />
+              ) : (
+                <p
+                  dir={langConfig.dir}
+                  className={`text-base leading-relaxed text-[#29251F] sm:text-lg dark:text-[#FAF7F0] ${
+                    liveTranslatedText ? langConfig.fontClass : activeTranslation.language === 'hi' ? 'font-hindi' : ''
+                  }`}
+                >
+                  {liveTranslatedText ?? activeTranslation.text}
+                </p>
+              )}
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#29251F]/10 pt-3 text-xs text-[#665E52] dark:border-[#F4EFE6]/10 dark:text-[#A9B4C4]">
-                <span>Translator: <strong>{activeTranslation.author}</strong></span>
-                <span>Source: {activeTranslation.source} · {activeTranslation.license}</span>
+                <span>
+                  {liveTranslatedText ? 'Base English Translator: ' : 'Translator: '}
+                  <strong>{activeTranslation.author}</strong>
+                </span>
+                <span>
+                  {liveTranslatedText
+                    ? `Live EN→${langConfig.code.toUpperCase()} · Base: ${activeTranslation.license}`
+                    : `Source: ${activeTranslation.source} · ${activeTranslation.license}`}
+                </span>
               </div>
             </div>
           )
@@ -562,13 +663,13 @@ export const VerseReaderPage: React.FC = () => {
                   ))}
                 </div>
 
-                <div className={`grid gap-4 sm:grid-cols-2 ${simpleGuide.language === 'hi' ? 'font-hindi' : ''}`}>
+                <div className={`grid gap-4 sm:grid-cols-2 ${liveGuide ? getLanguageConfig(explanationLanguage).fontClass : simpleGuide.language === 'hi' ? 'font-hindi' : ''}`} dir={liveGuide ? getLanguageConfig(explanationLanguage).dir : 'ltr'}>
                   <div className="rounded-xl bg-white/80 p-4 dark:bg-[#101722]/80">
                     <h3 className="text-xs font-semibold uppercase tracking-wider text-[#B58A45]">
                       What Krishna is saying
                     </h3>
                     <p className="mt-1.5 text-sm leading-relaxed text-[#29251F] dark:text-[#F4EFE6]">
-                      {simpleGuide.whatKrishnaSays}
+                      {(liveGuide ?? simpleGuide).whatKrishnaSays}
                     </p>
                   </div>
                   <div className="rounded-xl bg-white/80 p-4 dark:bg-[#101722]/80">
@@ -576,7 +677,7 @@ export const VerseReaderPage: React.FC = () => {
                       What the verse actually means
                     </h3>
                     <p className="mt-1.5 text-sm leading-relaxed text-[#29251F] dark:text-[#F4EFE6]">
-                      {simpleGuide.meaning}
+                      {(liveGuide ?? simpleGuide).meaning}
                     </p>
                   </div>
                   <div className="rounded-xl bg-white/80 p-4 dark:bg-[#101722]/80">
@@ -584,7 +685,7 @@ export const VerseReaderPage: React.FC = () => {
                       Why it matters
                     </h3>
                     <p className="mt-1.5 text-sm leading-relaxed text-[#29251F] dark:text-[#F4EFE6]">
-                      {simpleGuide.whyItMatters}
+                      {(liveGuide ?? simpleGuide).whyItMatters}
                     </p>
                   </div>
                   <div className="rounded-xl bg-white/80 p-4 dark:bg-[#101722]/80">
@@ -592,17 +693,17 @@ export const VerseReaderPage: React.FC = () => {
                       Everyday life application
                     </h3>
                     <p className="mt-1.5 text-sm leading-relaxed text-[#29251F] dark:text-[#F4EFE6]">
-                      {simpleGuide.everydayApplication}
+                      {(liveGuide ?? simpleGuide).everydayApplication}
                     </p>
                   </div>
                 </div>
 
-                <div className={`mt-4 rounded-xl border border-[#B58A45]/30 bg-white/90 p-4 dark:bg-[#101722] ${simpleGuide.language === 'hi' ? 'font-hindi' : ''}`}>
+                <div className={`mt-4 rounded-xl border border-[#B58A45]/30 bg-white/90 p-4 dark:bg-[#101722] ${liveGuide ? getLanguageConfig(explanationLanguage).fontClass : simpleGuide.language === 'hi' ? 'font-hindi' : ''}`} dir={liveGuide ? getLanguageConfig(explanationLanguage).dir : 'ltr'}>
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-[#18253A] dark:text-[#F0D79A]">
                     Practical Example
                   </h3>
                   <p className="mt-1 text-sm leading-relaxed text-[#29251F] dark:text-[#F4EFE6]">
-                    {simpleGuide.practicalExample}
+                    {(liveGuide ?? simpleGuide).practicalExample}
                   </p>
                 </div>
               </motion.div>
@@ -618,8 +719,8 @@ export const VerseReaderPage: React.FC = () => {
             <Sparkles className="h-4 w-4" />
             {ui.keyLessonTitle}
           </div>
-          <p className={`mt-2 font-serif-display text-2xl leading-snug ${simpleGuide.language === 'hi' ? 'font-hindi text-xl' : ''}`}>
-            {simpleGuide.keyTakeaway}
+          <p dir={liveGuide ? getLanguageConfig(explanationLanguage).dir : 'ltr'} className={`mt-2 font-serif-display text-2xl leading-snug ${liveGuide ? getLanguageConfig(explanationLanguage).fontClass : simpleGuide.language === 'hi' ? 'font-hindi text-xl' : ''}`}>
+            {(liveGuide ?? simpleGuide).keyTakeaway}
           </p>
         </section>
       )}

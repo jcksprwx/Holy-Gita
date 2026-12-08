@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { X, Search, CheckCircle2, Clock, Globe } from 'lucide-react';
+import { X, Search, CheckCircle2, Globe } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { LANGUAGES } from '../../data/languages';
 import { useApp } from '../../contexts/AppContext';
@@ -165,9 +165,9 @@ export const LanguageModal: React.FC = () => {
                             {lang.verifiedTranslationCount}/{lang.totalVerses} verified
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400">
-                            <Clock className="h-3.5 w-3.5" />
-                            0/{lang.totalVerses} · Pending source
+                          <span className="inline-flex items-center gap-1 font-medium text-[#8E672B] dark:text-[#F0D79A]">
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                            Active · Live from English
                           </span>
                         )}
                       </div>

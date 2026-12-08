@@ -61,6 +61,46 @@
   line-height: 2.1;
 }
 
+.font-bengali {
+  font-family: 'Noto Sans Bengali', sans-serif;
+  line-height: 1.8;
+}
+
+.font-gujarati {
+  font-family: 'Noto Sans Gujarati', sans-serif;
+  line-height: 1.8;
+}
+
+.font-tamil {
+  font-family: 'Noto Sans Tamil', sans-serif;
+  line-height: 1.8;
+}
+
+.font-telugu {
+  font-family: 'Noto Sans Telugu', sans-serif;
+  line-height: 1.8;
+}
+
+.font-kannada {
+  font-family: 'Noto Sans Kannada', sans-serif;
+  line-height: 1.8;
+}
+
+.font-malayalam {
+  font-family: 'Noto Sans Malayalam', sans-serif;
+  line-height: 1.8;
+}
+
+.font-gurmukhi {
+  font-family: 'Noto Sans Gurmukhi', sans-serif;
+  line-height: 1.8;
+}
+
+.font-odia {
+  font-family: 'Noto Sans Oriya', sans-serif;
+  line-height: 1.8;
+}
+
 /* Custom subtle scrollbars */
 ::-webkit-scrollbar {
   width: 8px;

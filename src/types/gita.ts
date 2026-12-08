@@ -25,7 +25,7 @@ export interface LanguageConfig {
   verifiedTranslationCount: number;
   verifiedCommentaryCount: number;
   totalVerses: number;
-  availabilityStatus: 'complete' | 'partial' | 'pending-source';
+  availabilityStatus: 'complete' | 'live-translated' | 'partial' | 'pending-source';
   sourceNote: string;
 }
 

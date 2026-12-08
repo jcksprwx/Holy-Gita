@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { CheckCircle2, AlertTriangle, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, ShieldCheck } from 'lucide-react';
 import { LANGUAGES } from '../data/languages';
 
 export const AboutPage: React.FC = () => {
@@ -88,8 +88,8 @@ export const AboutPage: React.FC = () => {
                         <CheckCircle2 className="h-3.5 w-3.5" /> Complete & Verified
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400">
-                        <AlertTriangle className="h-3.5 w-3.5" /> Pending Open-License Source
+                      <span className="inline-flex items-center gap-1 text-[#8E672B] dark:text-[#F0D79A]">
+                        <CheckCircle2 className="h-3.5 w-3.5" /> Active (Live Translation from Verified English)
                       </span>
                     )}
                   </td>
