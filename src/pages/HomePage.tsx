@@ -11,6 +11,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { KurukshetraArtwork } from '../components/common/KurukshetraArtwork';
+import { ChapterArtworkBackdrop } from '../components/common/ChapterArtworkBackdrop';
 import { useApp } from '../contexts/AppContext';
 import { useAudio } from '../contexts/AudioContext';
 import { fetchChaptersMeta, fetchVerse } from '../services/gitaService';
@@ -271,9 +272,10 @@ export const HomePage: React.FC = () => {
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3, delay: Math.min(idx * 0.02, 0.2) }}
-                className="group flex flex-col justify-between rounded-2xl border border-[#29251F]/10 bg-white/80 p-6 transition hover:-translate-y-0.5 hover:border-[#B58A45]/60 hover:shadow-lg dark:border-[#F4EFE6]/10 dark:bg-[#192332]/80"
+                className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#29251F]/10 bg-white/80 p-6 transition hover:-translate-y-0.5 hover:border-[#B58A45]/60 hover:shadow-lg dark:border-[#F4EFE6]/10 dark:bg-[#192332]/80"
               >
-                <div>
+                <ChapterArtworkBackdrop chapterNumber={ch.chapter_number} opacityClass="opacity-20 dark:opacity-20" />
+                <div className="relative z-10">
                   <div className="flex items-center justify-between text-xs">
                     <span className="rounded-lg bg-[#18253A]/8 px-2.5 py-1 font-semibold text-[#18253A] dark:bg-[#B58A45]/20 dark:text-[#F0D79A]">
                       Chapter {ch.chapter_number}

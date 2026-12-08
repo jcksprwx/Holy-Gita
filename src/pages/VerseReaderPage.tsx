@@ -27,6 +27,7 @@ import { getSimpleExplanation } from '../data/simpleExplanations';
 import { LIFE_TOPICS } from '../data/topics';
 import { downloadVerseCardImage } from '../utils/verseImageExport';
 import { translateFromEnglish } from '../services/translateService';
+import { ChapterArtworkBackdrop } from '../components/common/ChapterArtworkBackdrop';
 import type { ChapterMeta, SimpleExplanation, VerseData } from '../types/gita';
 
 export const VerseReaderPage: React.FC = () => {
@@ -371,9 +372,10 @@ export const VerseReaderPage: React.FC = () => {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35 }}
-        className="rounded-3xl border border-[#B58A45]/35 bg-white/90 p-6 shadow-sm sm:p-10 dark:bg-[#192332]/90"
+        className="relative overflow-hidden rounded-3xl border border-[#B58A45]/35 bg-white/90 p-6 shadow-sm sm:p-10 dark:bg-[#192332]/90"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <ChapterArtworkBackdrop chapterNumber={cnum} opacityClass="opacity-20 dark:opacity-20" />
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
           <span className="rounded-full bg-[#18253A] px-4 py-1 text-xs font-semibold tracking-wider text-[#F0D79A] dark:bg-[#B58A45] dark:text-[#101722]">
             Chapter {cnum} · Verse {vnum}
           </span>

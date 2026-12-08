@@ -17,6 +17,7 @@ import {
 } from '../services/gitaService';
 import { useApp } from '../contexts/AppContext';
 import { useAudio } from '../contexts/AudioContext';
+import { ChapterArtworkBackdrop } from '../components/common/ChapterArtworkBackdrop';
 import type { ChapterMeta, VerseData } from '../types/gita';
 
 export const ChapterDetailPage: React.FC = () => {
@@ -102,9 +103,10 @@ export const ChapterDetailPage: React.FC = () => {
         </div>
       ) : (
         <>
-          {/* Chapter Intro Banner */}
-          <section className="rounded-2xl border border-[#B58A45]/30 bg-white/85 p-6 shadow-sm sm:p-8 dark:bg-[#192332]/85">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+          {/* Chapter Intro Banner with Chapter-wise Background Artwork */}
+          <section className="relative overflow-hidden rounded-2xl border border-[#B58A45]/30 bg-white/85 p-6 shadow-sm sm:p-8 dark:bg-[#192332]/85">
+            <ChapterArtworkBackdrop chapterNumber={meta.chapter_number} opacityClass="opacity-35 dark:opacity-30" />
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
               <span className="rounded-lg bg-[#18253A] px-3 py-1 text-xs font-semibold text-[#F0D79A] dark:bg-[#B58A45] dark:text-[#101722]">
                 Chapter {meta.chapter_number} of 18 · {meta.verses_count} Verses
               </span>

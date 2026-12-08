@@ -4,6 +4,7 @@ import { ArrowRight, Search, BookOpen } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { fetchChaptersMeta } from '../services/gitaService';
 import { useApp } from '../contexts/AppContext';
+import { ChapterArtworkBackdrop } from '../components/common/ChapterArtworkBackdrop';
 import type { ChapterMeta } from '../types/gita';
 
 export const ChaptersPage: React.FC = () => {
@@ -82,9 +83,10 @@ export const ChaptersPage: React.FC = () => {
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: Math.min(idx * 0.025, 0.25) }}
-                className="flex flex-col justify-between rounded-2xl border border-[#29251F]/10 bg-white/85 p-6 shadow-sm transition hover:border-[#B58A45] hover:shadow-md dark:border-[#F4EFE6]/10 dark:bg-[#192332]/85"
+                className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#29251F]/10 bg-white/85 p-6 shadow-sm transition hover:border-[#B58A45] hover:shadow-md dark:border-[#F4EFE6]/10 dark:bg-[#192332]/85"
               >
-                <div>
+                <ChapterArtworkBackdrop chapterNumber={ch.chapter_number} opacityClass="opacity-20 dark:opacity-20" />
+                <div className="relative z-10">
                   <div className="flex items-center justify-between text-xs">
                     <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#18253A] px-2.5 py-1 font-semibold text-[#F0D79A] dark:bg-[#B58A45] dark:text-[#101722]">
                       <BookOpen className="h-3.5 w-3.5" />
